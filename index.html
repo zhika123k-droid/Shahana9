@@ -626,7 +626,8 @@ if (cDoor) cDoor.setAttribute('onclick', "this.querySelector('.right').style.tra
   cb.dataset.wp = document.getElementById('contactInput').value.trim();
   cl.querySelectorAll('.editable').forEach(e => e.removeAttribute('contenteditable'));
   const sc = cl.querySelector('#mainScript');
-  if (sc) sc.innerHTML = sc.innerHTML.split('2026-12-28T16:00:00').join(new Date(targetTimestamp).toISOString().slice(0, 19));
+  if (sc) sc.innerHTML = sc.innerHTML.split('2026-12-28T16:00:00').join(document.getElementById('eventDateInput').value);
+
   const mu = document.getElementById('musicUrlInput').value.trim();
   if (mu) { cl.querySelector('#bgAudio').src = mu; cl.querySelector('#musicBtn').style.display = 'flex'; }
   navigator.clipboard.writeText('<!DOCTYPE html>\n' + cl.outerHTML).then(() => alert('✅ کۆدی کڕیار کۆپی کرا!'));
@@ -695,26 +696,7 @@ if (tb) {
 
 
 </script>
-  <script>
-setInterval(function() {
-  var inp = document.getElementById('eventDateInput');
-  var val = (inp && inp.value) ? inp.value : '2027-05-15T16:00:00';
-  var t = new Date(val).getTime();
-  if (isNaN(t) || t <= Date.now()) t = Date.now() + 864000000;
-  var diff = t - Date.now();
-  var d = String(Math.floor(diff / 86400000)).padStart(2, '0');
-  var h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-  var m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-  var s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-  var spans = document.querySelectorAll('.t-box span');
-  if (spans.length >= 4) {
-    spans[0].innerText = d;
-    spans[1].innerText = h;
-    spans[2].innerText = m;
-    spans[3].innerText = s;
-  }
-}, 1000);
-</script>
+
 <script>
 (function() {
   var sel = null;
@@ -745,6 +727,49 @@ setInterval(function() {
 })();
 </script>
 
+<script>
+(function() {
+  // ١. زیادکردنی دوگمەی گەڕانەوە (↩️) بۆ سڕینەوەی کۆتا نووسین ئەگەر بە هەڵە پەنجەت بەر قەڵەمەکە کەوت
+  if (!document.body.classList.contains('client-mode')) {
+    setInterval(function() {
+      document.querySelectorAll('.pg-ctrl').forEach(function(bar) {
+        if (bar.querySelector('.undo-txt-btn')) return;
+        var undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'undo-txt-btn';
+        undoBtn.innerText = '↩️';
+        undoBtn.style.cssText = 'background:#ea580c;color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-weight:bold;cursor:pointer;font-size:12px;';
+        undoBtn.onclick = function(e) {
+          e.stopPropagation();
+          var pg = bar.closest('.door-box, .page');
+          if (!pg) return;
+          var texts = pg.querySelectorAll('.free-text');
+          if (texts.length > 0) {
+            texts[texts.length - 1].remove();
+          }
+        };
+        bar.appendChild(undoBtn);
+      });
+    }, 600);
+  }
+
+  // ٢. پاراستنی هەموو نووسینە زیادکراوەکانی قەڵەمەکە تا لە لینکی کڕیاریشدا بمێننەوە
+  var origCopy = window.copyClientCode;
+  window.copyClientCode = function() {
+    document.querySelectorAll('.free-text').forEach(function(el) {
+      // ئەگەر نووسینەکە بەتاڵ بوو یان دەستکاری نەکرابوو لایببە، ئەگینا بیپارێزە
+      if (!el.innerText.trim() || el.innerText.trim() === 'نووسینەکەت لێرە بنووسە') {
+        el.remove();
+      } else {
+        el.style.zIndex = '900';
+        el.style.pointerEvents = 'auto';
+        el.setAttribute('data-keep', '1');
+      }
+    });
+    if (typeof origCopy === 'function') origCopy();
+  };
+})();
+</script>
 
 
 
