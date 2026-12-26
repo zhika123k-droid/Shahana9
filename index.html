@@ -729,7 +729,52 @@ if (tb) {
 
 <script>
 (function() {
-  // ١. زیادکردنی دوگمەی گەڕانەوە (↩️) بۆ سڕینەوەی کۆتا نووسین ئەگەر بە هەڵە پەنجەت بەر قەڵەمەکە کەوت
+  // ١. کردنەوەی خۆکاری دەرگاکە دوای ٢.٥ چرکە و ونبوونی خێرای نووسینەکانی سەر بەرگەکە
+  var doorBox = document.getElementById('door');
+  if (doorBox && document.body.classList.contains('client-mode')) {
+    var st = document.createElement('style');
+    st.textContent = '#door .cover-text-box, #door .free-text, #door .editable { transition: opacity 0.15s ease !important; } #door.door-opening .cover-text-box, #door.door-opening .free-text, #door.door-opening .editable { opacity: 0 !important; visibility: hidden !important; }';
+    document.head.appendChild(st);
+
+    function openDoorSmoothly() {
+      if (doorBox.dataset.opened === '1') return;
+      doorBox.dataset.opened = '1';
+      doorBox.classList.add('door-opening');
+      var r = doorBox.querySelector('.right');
+      var l = doorBox.querySelector('.left');
+      if (r) r.style.transform = 'rotateY(105deg)';
+      if (l) l.style.transform = 'rotateY(-105deg)';
+      setTimeout(function() {
+        doorBox.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        document.body.style.height = 'auto';
+        document.body.classList.remove('locked');
+      }, 1500);
+    }
+
+    doorBox.onclick = openDoorSmoothly;
+    setTimeout(openDoorSmoothly, 2500);
+  }
+
+  // ٢. کارپێکردنی کاتژمێرەکە لە ئایفۆن و لینکی کڕیاردا
+  setInterval(function() {
+    var inp = document.getElementById('eventDateInput');
+    var raw = (inp && inp.value) ? inp.value : (document.body.dataset.eventDate || '');
+    if (!raw) return;
+    var p = raw.match(/\d+/g);
+    if (!p || p.length < 3) return;
+    var target = new Date(+p[0], +p[1] - 1, +p[2], p[3] ? +p[3] : 0, p[4] ? +p[4] : 0, 0).getTime();
+    var diff = Math.max(0, target - Date.now());
+    var spans = document.querySelectorAll('.timer-overlay span, .t-box span');
+    if (spans.length >= 4) {
+      spans[0].innerText = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      spans[1].innerText = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      spans[2].innerText = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      spans[3].innerText = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    }
+  }, 1000);
+
+  // ٣. دوگمەی گەڕانەوە (↩️) لە ستۆدیۆ
   if (!document.body.classList.contains('client-mode')) {
     setInterval(function() {
       document.querySelectorAll('.pg-ctrl').forEach(function(bar) {
@@ -744,20 +789,19 @@ if (tb) {
           var pg = bar.closest('.door-box, .page');
           if (!pg) return;
           var texts = pg.querySelectorAll('.free-text');
-          if (texts.length > 0) {
-            texts[texts.length - 1].remove();
-          }
+          if (texts.length > 0) texts[texts.length - 1].remove();
         };
         bar.appendChild(undoBtn);
       });
     }, 600);
   }
 
-  // ٢. پاراستنی هەموو نووسینە زیادکراوەکانی قەڵەمەکە تا لە لینکی کڕیاریشدا بمێننەوە
+  // ٤. پاشەکەوتکردنی بەروار و نووسینەکان بۆ لینکی کڕیار
   var origCopy = window.copyClientCode;
   window.copyClientCode = function() {
+    var inp = document.getElementById('eventDateInput');
+    if (inp && inp.value) document.body.dataset.eventDate = inp.value;
     document.querySelectorAll('.free-text').forEach(function(el) {
-      // ئەگەر نووسینەکە بەتاڵ بوو یان دەستکاری نەکرابوو لایببە، ئەگینا بیپارێزە
       if (!el.innerText.trim() || el.innerText.trim() === 'نووسینەکەت لێرە بنووسە') {
         el.remove();
       } else {
@@ -770,6 +814,7 @@ if (tb) {
   };
 })();
 </script>
+
 
 
 
